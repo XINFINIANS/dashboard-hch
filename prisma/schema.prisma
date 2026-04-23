@@ -1,0 +1,170 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum PathwayStepStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+}
+
+enum AccountType {
+  BANK
+  CREDIT_CARD
+  LOAN
+}
+
+enum AgingType {
+  AR
+  AP
+}
+
+model PathwayTracker {
+  id              String             @id @default(cuid())
+  month           Int
+  year            Int
+  preparedBy      String             @default("")
+  steps           PathwayStep[]
+  financials      MonthlyFinancials?
+  accountBalances AccountBalance[]
+  agingBuckets    AgingBucket[]
+  bankDeposits    BankDeposit[]
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+
+  @@unique([month, year])
+}
+
+model PathwayStep {
+  id          String            @id @default(cuid())
+  trackerId   String
+  tracker     PathwayTracker    @relation(fields: [trackerId], references: [id], onDelete: Cascade)
+  stepNumber  Int
+  section     String
+  description String
+  status      PathwayStepStatus @default(PENDING)
+  completedBy String            @default("")
+  completedAt DateTime?
+  remarks     String            @default("")
+  sortOrder   Int
+
+  @@unique([trackerId, stepNumber])
+  @@index([trackerId])
+}
+
+model MonthlyFinancials {
+  id        String         @id @default(cuid())
+  trackerId String         @unique
+  tracker   PathwayTracker @relation(fields: [trackerId], references: [id], onDelete: Cascade)
+  month     Int
+  year      Int
+
+  // P&L
+  revenue           Float?
+  costOfGoods       Float?
+  grossProfit       Float?
+  operatingExpenses Float?
+  netIncome         Float?
+
+  // Balance Sheet
+  totalAssets       Float?
+  totalLiabilities  Float?
+  totalEquity       Float?
+
+  // AR / AP snapshots
+  arBalance         Float?
+  arBalanceST       Float?
+  apBalance         Float?
+
+  // Invoice counts
+  invoicesInST      Int?
+  invoicesInQBO     Int?
+
+  // Payment counts
+  paymentsInST      Int?
+  paymentsInQBO     Int?
+
+  // Bank
+  undepositedFunds      Float?
+  uncategorizedIncome   Float?
+  uncategorizedExpenses Float?
+
+  notes     String   @default("")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([year, month])
+}
+
+model AccountBalance {
+  id          String         @id @default(cuid())
+  trackerId   String
+  tracker     PathwayTracker @relation(fields: [trackerId], references: [id], onDelete: Cascade)
+  accountName String
+  accountType AccountType
+  stepNumber  Int?
+  openingBalance   Float?
+  statementBalance Float?
+  qboBalance       Float?
+  statementDate    String?
+  notes            String @default("")
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@unique([trackerId, accountName])
+  @@index([trackerId])
+}
+
+model AgingBucket {
+  id         String         @id @default(cuid())
+  trackerId  String
+  tracker    PathwayTracker @relation(fields: [trackerId], references: [id], onDelete: Cascade)
+  agingType  AgingType
+
+  current    Float?
+  days31to60 Float?
+  days61to90 Float?
+  days91plus Float?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([trackerId, agingType])
+  @@index([trackerId])
+}
+
+model BankDeposit {
+  id              String           @id @default(cuid())
+  trackerId       String
+  tracker         PathwayTracker   @relation(fields: [trackerId], references: [id], onDelete: Cascade)
+  depositDate     DateTime
+  bankDescription String
+  depositAmount   Float
+  bankAccount     String           @default("Freedom Chk-2292")
+  remarks         String           @default("")
+  payments        DepositPayment[]
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  @@index([trackerId])
+}
+
+model DepositPayment {
+  id          String      @id @default(cuid())
+  depositId   String
+  deposit     BankDeposit @relation(fields: [depositId], references: [id], onDelete: Cascade)
+  paymentId   String
+  customer    String      @default("")
+  amount      Float
+  paymentDate DateTime?
+  remarks     String      @default("")
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([depositId])
+}
