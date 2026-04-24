@@ -1,0 +1,1565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Infin Portal – Hampden County HVAC</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+  :root{--navy:#0F2B5B;--teal:#2BBCC4;--bg:#F5F7FA;}
+  body{background:var(--bg);font-family:'Inter',system-ui,sans-serif;overflow:hidden;}
+  #sidebar{width:240px;min-width:240px;transition:width .25s,min-width .25s;}
+  #sidebar.collapsed{width:64px;min-width:64px;}
+  #sidebar.collapsed .label-text,#sidebar.collapsed .section-label,#sidebar.collapsed .logo-sub,#sidebar.collapsed .client-text,#sidebar.collapsed .client-dropdown{display:none!important;}
+  #sidebar.collapsed .nav-item span.nav-label{display:none;}
+  #sidebar.collapsed .logo-main{font-size:.85rem;}
+  #sidebar.collapsed #collapse-btn{justify-content:center;}
+  .nav-item{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:10px;cursor:pointer;transition:background .15s,color .15s;position:relative;font-size:.85rem;font-weight:500;color:#64748b;}
+  .nav-item:hover{background:#f1f5f9;color:var(--navy);}
+  .nav-item.active{background:var(--navy);color:#fff;}
+  .nav-item.active::before{content:'';position:absolute;left:0;top:4px;bottom:4px;width:3px;background:var(--teal);border-radius:0 3px 3px 0;}
+  .teal-indicator{position:absolute;left:0;top:4px;bottom:4px;width:3px;background:var(--teal);border-radius:0 3px 3px 0;}
+  .page{display:none;}
+  .page.active{display:block;}
+  .card{background:#fff;border-radius:16px;border:1px solid #e2e8f0;box-shadow:0 1px 3px rgba(0,0,0,.06);padding:20px;}
+  .btn-navy{background:var(--navy);color:#fff;border-radius:10px;padding:7px 16px;font-size:.8rem;font-weight:600;border:none;cursor:pointer;transition:opacity .15s;}
+  .btn-navy:hover{opacity:.88;}
+  .btn-teal{background:var(--teal);color:#fff;border-radius:10px;padding:7px 16px;font-size:.8rem;font-weight:600;border:none;cursor:pointer;transition:opacity .15s;}
+  .btn-teal:hover{opacity:.88;}
+  .section-label{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#94a3b8;padding:12px 12px 4px;}
+  table{border-collapse:collapse;width:100%;}
+  th{background:#f8fafc;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#94a3b8;padding:8px 12px;text-align:left;border-bottom:1px solid #e2e8f0;}
+  td{font-size:.78rem;padding:8px 12px;border-bottom:1px solid #f1f5f9;color:#374151;}
+  tr:last-child td{border-bottom:none;}
+  .status-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;font-size:.68rem;font-weight:600;}
+  .badge-green{background:#dcfce7;color:#16a34a;}
+  .badge-amber{background:#fef9c3;color:#b45309;}
+  .badge-gray{background:#f1f5f9;color:#64748b;}
+  .badge-red{background:#fee2e2;color:#dc2626;}
+  .badge-blue{background:#dbeafe;color:#2563eb;}
+  input[type=number],input[type=text],select{border:1px solid #e2e8f0;border-radius:8px;padding:6px 10px;font-size:.82rem;outline:none;width:100%;}
+  input[type=number]:focus,input[type=text]:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 2px rgba(43,188,196,.15);}
+  .progress-bar-bg{background:#e2e8f0;border-radius:999px;height:6px;overflow:hidden;}
+  .progress-bar-fill{height:100%;border-radius:999px;background:var(--teal);transition:width .4s;}
+  .step-btn{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;border:2px solid #e2e8f0;cursor:pointer;transition:all .15s;background:#fff;}
+  .step-btn.pending{border-color:#cbd5e1;color:#94a3b8;}
+  .step-btn.in_progress{border-color:#f59e0b;background:#fef3c7;color:#b45309;}
+  .step-btn.completed{border-color:#22c55e;background:#dcfce7;color:#16a34a;}
+  .tooltip{position:absolute;left:68px;top:50%;transform:translateY(-50%);background:var(--navy);color:#fff;font-size:.72rem;padding:4px 10px;border-radius:6px;white-space:nowrap;z-index:100;pointer-events:none;opacity:0;transition:opacity .15s;}
+  #sidebar.collapsed .nav-item:hover .tooltip{opacity:1;}
+  .upload-zone{border:2px dashed #cbd5e1;border-radius:12px;padding:32px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s;}
+  .upload-zone:hover{border-color:var(--teal);background:#f0fdfe;}
+  .tab-btn{padding:7px 18px;font-size:.8rem;font-weight:600;border-radius:8px;cursor:pointer;border:none;background:#f1f5f9;color:#64748b;transition:all .15s;}
+  .tab-btn.active{background:var(--navy);color:#fff;}
+  .scrollable{overflow-y:auto;}
+  #main-content{overflow-y:auto;height:100vh;}
+  .kpi-label{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#94a3b8;}
+  .kpi-value{font-size:1.5rem;font-weight:700;color:var(--navy);}
+  .loan-card{background:#fff;border-radius:14px;border:1px solid #e2e8f0;padding:16px;box-shadow:0 1px 2px rgba(0,0,0,.04);}
+  .bank-card{background:#fff;border-radius:14px;border:1px solid #e2e8f0;padding:16px;box-shadow:0 1px 2px rgba(0,0,0,.04);}
+  ::-webkit-scrollbar{width:5px;height:5px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+  ::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:10px;}
+</style>
+</head>
+<body class="flex h-screen overflow-hidden">
+
+<!-- ═══════════════════ SIDEBAR ═══════════════════ -->
+<div id="sidebar" class="flex flex-col bg-white border-r border-gray-200 shadow-sm h-screen overflow-hidden flex-shrink-0">
+
+  <!-- Logo -->
+  <div class="flex items-center gap-3 px-4 py-5 border-b border-gray-100">
+    <div class="flex-shrink-0 w-8 h-8 rounded-lg flex items-center justify-center" style="background:var(--navy)">
+      <span style="color:var(--teal);font-weight:900;font-size:.7rem;">IP</span>
+    </div>
+    <div class="label-text">
+      <div class="logo-main font-black text-sm tracking-wide" style="color:var(--navy);">INFIN</div>
+      <div class="logo-sub text-xs font-bold tracking-widest" style="color:var(--teal);margin-top:-2px;">PORTAL</div>
+    </div>
+  </div>
+
+  <!-- Client Dropdown -->
+  <div class="px-3 py-3 border-b border-gray-100">
+    <div class="client-text text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-1">Client</div>
+    <div class="client-dropdown flex items-center gap-2 bg-gray-50 rounded-lg px-3 py-2 cursor-pointer hover:bg-gray-100 transition-colors">
+      <div class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold text-white flex-shrink-0" style="background:var(--teal);">H</div>
+      <span class="text-xs font-semibold text-gray-700 truncate">Hampden County HVAC</span>
+      <i data-lucide="chevrons-up-down" class="w-3 h-3 text-gray-400 ml-auto flex-shrink-0"></i>
+    </div>
+  </div>
+
+  <!-- Nav -->
+  <div class="flex-1 overflow-y-auto py-2 px-2">
+
+    <div class="section-label">Dashboard</div>
+    <div class="nav-item active" onclick="navigate('overview')">
+      <i data-lucide="layout-dashboard" class="w-4 h-4 flex-shrink-0"></i>
+      <span class="nav-label">Overview</span>
+      <span class="tooltip">Overview</span>
+    </div>
+
+    <div class="section-label">Financials</div>
+    <div class="nav-item" onclick="navigate('invoices')">
+      <i data-lucide="file-text" class="w-4 h-4 flex-shrink-0"></i>
+      <span class="nav-label">Invoices</span>
+      <span class="tooltip">Invoices</span>
+    </div>
+    <div class="nav-item" onclick="navigate('payments')">
+      <i data-lucide="credit-card" class="w-4 h-4 flex-shrink-0"></i>
+      <span class="nav-label">Payments</span>
+      <span class="tooltip">Payments</span>
+    </div>
+    <div class="nav-item" onclick="navigate('ar')">
+      <i data-lucide="trending-up" class="w-4 h-4 flex-shrink-0"></i>
+      <span class="nav-label">Account Receivables</span>
+      <span class="tooltip">Account Receivables</span>
+    </div>
+    <div class="nav-item" onclick="navigate('ap')">
+      <i data-lucide="trending-down" class="w-4 h-4 flex-shrink-0"></i>
+      <span class="nav-label">Account Payables</span>
+      <span class="tooltip">Account Payables</span>
+    </div>
+    <div class="nav-item" onclick="navigate('reconciliation')">
+      <i data-lucide="git-merge" class="w-4 h-4 flex-shrink-0"></i>
+      <span class="nav-label">Reconciliation</span>
+      <span class="tooltip">Reconciliation</span>
+    </div>
+
+    <div class="section-label">Banking</div>
+    <div class="nav-item" onclick="navigate('banks')">
+      <i data-lucide="building-2" class="w-4 h-4 flex-shrink-0"></i>
+      <span class="nav-label">Banks &amp; Credit Cards</span>
+      <span class="tooltip">Banks &amp; CCs</span>
+    </div>
+    <div class="nav-item" onclick="navigate('loans')">
+      <i data-lucide="landmark" class="w-4 h-4 flex-shrink-0"></i>
+      <span class="nav-label">Loan Accounts</span>
+      <span class="tooltip">Loan Accounts</span>
+    </div>
+    <div class="nav-item" onclick="navigate('deposits')">
+      <i data-lucide="layers" class="w-4 h-4 flex-shrink-0"></i>
+      <span class="nav-label">Deposit Workings</span>
+      <span class="tooltip">Deposit Workings</span>
+    </div>
+
+    <div class="section-label">Reports</div>
+    <div class="nav-item" onclick="navigate('reporting')">
+      <i data-lucide="bar-chart-2" class="w-4 h-4 flex-shrink-0"></i>
+      <span class="nav-label">Reporting</span>
+      <span class="tooltip">Reporting</span>
+    </div>
+
+    <div class="section-label">Tracker</div>
+    <div class="nav-item" onclick="navigate('tracker')">
+      <i data-lucide="clipboard-list" class="w-4 h-4 flex-shrink-0"></i>
+      <span class="nav-label">Full Checklist</span>
+      <span class="tooltip">Full Checklist</span>
+    </div>
+    <div class="nav-item" onclick="navigate('history')">
+      <i data-lucide="history" class="w-4 h-4 flex-shrink-0"></i>
+      <span class="nav-label">History</span>
+      <span class="tooltip">History</span>
+    </div>
+  </div>
+
+  <!-- Collapse toggle -->
+  <div class="border-t border-gray-100 p-2">
+    <button id="collapse-btn" onclick="toggleSidebar()" class="flex items-center gap-2 w-full px-3 py-2 rounded-lg hover:bg-gray-100 transition-colors text-gray-500 text-xs font-semibold">
+      <i data-lucide="panel-left-close" id="collapse-icon" class="w-4 h-4 flex-shrink-0"></i>
+      <span class="label-text">Collapse</span>
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════════════ MAIN AREA ═══════════════════ -->
+<div class="flex flex-col flex-1 overflow-hidden">
+
+  <!-- Period Bar -->
+  <div class="flex items-center gap-3 px-6 py-3 bg-white border-b border-gray-200 flex-shrink-0">
+    <div class="flex items-center gap-2">
+      <i data-lucide="calendar" class="w-4 h-4 text-gray-400"></i>
+      <span class="text-xs font-semibold text-gray-500">Period:</span>
+    </div>
+    <select id="sel-month" onchange="periodChanged()" class="text-xs font-semibold border-gray-200 rounded-lg px-2 py-1.5 w-28">
+      <option value="1">January</option><option value="2">February</option><option value="3">March</option>
+      <option value="4">April</option><option value="5">May</option><option value="6">June</option>
+      <option value="7">July</option><option value="8">August</option><option value="9">September</option>
+      <option value="10">October</option><option value="11">November</option><option value="12">December</option>
+    </select>
+    <select id="sel-year" onchange="periodChanged()" class="text-xs font-semibold border-gray-200 rounded-lg px-2 py-1.5 w-20">
+      <option value="2025">2025</option><option value="2026">2026</option>
+    </select>
+    <span id="period-label" class="text-xs text-gray-400 font-medium"></span>
+    <div class="ml-auto flex items-center gap-3">
+      <span class="text-xs text-gray-400">Tracker ID: <strong class="text-gray-600" id="tracker-id">—</strong></span>
+      <button class="btn-teal flex items-center gap-1.5" onclick="newTracker()">
+        <i data-lucide="plus" class="w-3 h-3"></i> New Tracker
+      </button>
+    </div>
+  </div>
+
+  <!-- Pages scroll container -->
+  <div id="main-content" class="flex-1 overflow-y-auto p-6">
+
+    <!-- ═══ PAGE: OVERVIEW ═══ -->
+    <div id="page-overview" class="page active">
+      <div class="flex items-center gap-3 mb-5">
+        <i data-lucide="layout-dashboard" class="w-5 h-5" style="color:var(--navy)"></i>
+        <h1 class="text-lg font-bold" style="color:var(--navy)">Overview</h1>
+        <span class="text-xs text-gray-400 ml-auto">Hampden County HVAC</span>
+      </div>
+
+      <!-- KPI Row -->
+      <div class="grid grid-cols-4 gap-4 mb-5">
+        <div class="card">
+          <div class="kpi-label mb-1">Close Progress</div>
+          <div class="kpi-value" id="ov-progress">0%</div>
+          <div class="progress-bar-bg mt-2"><div class="progress-bar-fill" id="ov-progress-bar" style="width:0%"></div></div>
+        </div>
+        <div class="card">
+          <div class="kpi-label mb-1 flex items-center gap-1"><i data-lucide="dollar-sign" class="w-3 h-3"></i>Revenue</div>
+          <div class="kpi-value" id="ov-revenue">$0</div>
+          <div class="text-xs text-gray-400 mt-1">Current Period</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label mb-1 flex items-center gap-1"><i data-lucide="trending-up" class="w-3 h-3"></i>Net Income</div>
+          <div class="kpi-value" id="ov-net-income">$0</div>
+          <div class="text-xs text-gray-400 mt-1" id="ov-ni-label">—</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label mb-1 flex items-center gap-1"><i data-lucide="alert-circle" class="w-3 h-3"></i>Remaining Steps</div>
+          <div class="kpi-value" id="ov-remaining">59</div>
+          <div class="text-xs text-gray-400 mt-1">of 59 steps</div>
+        </div>
+      </div>
+
+      <!-- Row 2 -->
+      <div class="grid grid-cols-3 gap-4 mb-5">
+        <div class="card">
+          <div class="kpi-label mb-1 flex items-center gap-1"><i data-lucide="trending-up" class="w-3 h-3" style="color:#16a34a"></i>Accounts Receivable</div>
+          <div class="text-2xl font-bold" id="ov-ar" style="color:#16a34a">$0</div>
+          <div class="text-xs text-gray-400 mt-1">Outstanding balance</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label mb-1 flex items-center gap-1"><i data-lucide="trending-down" class="w-3 h-3" style="color:#dc2626"></i>Accounts Payable</div>
+          <div class="text-2xl font-bold" id="ov-ap" style="color:#dc2626">$0</div>
+          <div class="text-xs text-gray-400 mt-1">Outstanding balance</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label mb-2">Step Status</div>
+          <canvas id="chart-donut" height="120"></canvas>
+        </div>
+      </div>
+
+      <!-- Row 3 -->
+      <div class="grid grid-cols-2 gap-4 mb-5">
+        <div class="card">
+          <div class="font-semibold text-sm mb-3" style="color:var(--navy)">Section Progress</div>
+          <div id="section-progress-list" class="space-y-2"></div>
+        </div>
+        <div class="card">
+          <div class="font-semibold text-sm mb-3" style="color:var(--navy)">Revenue &amp; Net Income Trend</div>
+          <canvas id="chart-trend" height="180"></canvas>
+        </div>
+      </div>
+
+      <!-- Row 4 -->
+      <div class="grid grid-cols-2 gap-4">
+        <div class="card">
+          <div class="font-semibold text-sm mb-3" style="color:var(--navy)">AR Balance Trend</div>
+          <canvas id="chart-ar-bar" height="180"></canvas>
+        </div>
+        <div class="card">
+          <div class="font-semibold text-sm mb-3" style="color:var(--navy)">Quick Navigation</div>
+          <div class="grid grid-cols-4 gap-2">
+            <div onclick="navigate('invoices')" class="flex flex-col items-center gap-1 p-3 rounded-xl border border-gray-100 hover:border-teal-400 cursor-pointer transition-colors hover:bg-teal-50">
+              <i data-lucide="file-text" class="w-5 h-5" style="color:var(--teal)"></i>
+              <span class="text-[10px] font-semibold text-gray-600 text-center">Invoices</span>
+            </div>
+            <div onclick="navigate('payments')" class="flex flex-col items-center gap-1 p-3 rounded-xl border border-gray-100 hover:border-teal-400 cursor-pointer transition-colors hover:bg-teal-50">
+              <i data-lucide="credit-card" class="w-5 h-5" style="color:var(--teal)"></i>
+              <span class="text-[10px] font-semibold text-gray-600 text-center">Payments</span>
+            </div>
+            <div onclick="navigate('ar')" class="flex flex-col items-center gap-1 p-3 rounded-xl border border-gray-100 hover:border-teal-400 cursor-pointer transition-colors hover:bg-teal-50">
+              <i data-lucide="trending-up" class="w-5 h-5" style="color:var(--teal)"></i>
+              <span class="text-[10px] font-semibold text-gray-600 text-center">Receivables</span>
+            </div>
+            <div onclick="navigate('ap')" class="flex flex-col items-center gap-1 p-3 rounded-xl border border-gray-100 hover:border-teal-400 cursor-pointer transition-colors hover:bg-teal-50">
+              <i data-lucide="trending-down" class="w-5 h-5" style="color:var(--teal)"></i>
+              <span class="text-[10px] font-semibold text-gray-600 text-center">Payables</span>
+            </div>
+            <div onclick="navigate('banks')" class="flex flex-col items-center gap-1 p-3 rounded-xl border border-gray-100 hover:border-teal-400 cursor-pointer transition-colors hover:bg-teal-50">
+              <i data-lucide="building-2" class="w-5 h-5" style="color:var(--teal)"></i>
+              <span class="text-[10px] font-semibold text-gray-600 text-center">Banks &amp; CCs</span>
+            </div>
+            <div onclick="navigate('loans')" class="flex flex-col items-center gap-1 p-3 rounded-xl border border-gray-100 hover:border-teal-400 cursor-pointer transition-colors hover:bg-teal-50">
+              <i data-lucide="landmark" class="w-5 h-5" style="color:var(--teal)"></i>
+              <span class="text-[10px] font-semibold text-gray-600 text-center">Loans</span>
+            </div>
+            <div onclick="navigate('reporting')" class="flex flex-col items-center gap-1 p-3 rounded-xl border border-gray-100 hover:border-teal-400 cursor-pointer transition-colors hover:bg-teal-50">
+              <i data-lucide="bar-chart-2" class="w-5 h-5" style="color:var(--teal)"></i>
+              <span class="text-[10px] font-semibold text-gray-600 text-center">Reporting</span>
+            </div>
+            <div onclick="navigate('tracker')" class="flex flex-col items-center gap-1 p-3 rounded-xl border border-gray-100 hover:border-teal-400 cursor-pointer transition-colors hover:bg-teal-50">
+              <i data-lucide="clipboard-list" class="w-5 h-5" style="color:var(--teal)"></i>
+              <span class="text-[10px] font-semibold text-gray-600 text-center">Tracker</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ PAGE: INVOICES ═══ -->
+    <div id="page-invoices" class="page">
+      <div class="flex items-center gap-3 mb-5">
+        <i data-lucide="file-text" class="w-5 h-5" style="color:var(--navy)"></i>
+        <h1 class="text-lg font-bold" style="color:var(--navy)">Invoices</h1>
+        <span class="text-xs text-gray-400">Service Titan invoice data</span>
+        <div class="ml-auto flex items-center gap-2">
+          <input type="text" id="inv-search" placeholder="Search invoice # or amount…" class="w-52 text-xs" oninput="filterTable('inv-table','inv-search')"/>
+          <button class="btn-teal flex items-center gap-1"><i data-lucide="upload" class="w-3 h-3"></i> Upload CSV/Excel</button>
+        </div>
+      </div>
+      <div class="card">
+        <table id="inv-table">
+          <thead><tr><th>Invoice #</th><th>Customer</th><th>Date</th><th>Amount</th><th>Status</th></tr></thead>
+          <tbody id="inv-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ═══ PAGE: PAYMENTS ═══ -->
+    <div id="page-payments" class="page">
+      <div class="flex items-center gap-3 mb-5">
+        <i data-lucide="credit-card" class="w-5 h-5" style="color:var(--navy)"></i>
+        <h1 class="text-lg font-bold" style="color:var(--navy)">Payments</h1>
+        <div class="ml-auto">
+          <input type="text" id="pay-search" placeholder="Search…" class="w-52 text-xs" oninput="filterBothTables()"/>
+        </div>
+      </div>
+      <div class="grid grid-cols-3 gap-4 mb-5">
+        <div class="card text-center">
+          <div class="kpi-label">ST Total</div>
+          <div class="text-xl font-bold mt-1" style="color:var(--navy)">$284,620</div>
+        </div>
+        <div class="card text-center">
+          <div class="kpi-label">QBO Total</div>
+          <div class="text-xl font-bold mt-1" style="color:var(--navy)">$281,940</div>
+        </div>
+        <div class="card text-center">
+          <div class="kpi-label">Variance</div>
+          <div class="text-xl font-bold mt-1 text-amber-600">$2,680</div>
+        </div>
+      </div>
+      <div class="text-xs text-gray-400 mb-4 flex items-center gap-1"><i data-lucide="info" class="w-3 h-3"></i> Upload payment files in the Reconciliation page</div>
+      <div class="grid grid-cols-2 gap-4">
+        <div class="card">
+          <div class="font-semibold text-sm mb-3" style="color:var(--navy)">ST Payments</div>
+          <table id="st-pay-table">
+            <thead><tr><th>Payment #</th><th>Customer</th><th>Date</th><th>Amount</th><th>Method</th></tr></thead>
+            <tbody id="st-pay-body"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <div class="font-semibold text-sm mb-3" style="color:var(--navy)">QBO Payments</div>
+          <table id="qbo-pay-table">
+            <thead><tr><th>Payment #</th><th>Customer</th><th>Date</th><th>Amount</th><th>Method</th></tr></thead>
+            <tbody id="qbo-pay-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ PAGE: ACCOUNT RECEIVABLES ═══ -->
+    <div id="page-ar" class="page">
+      <div class="flex items-center gap-3 mb-5">
+        <i data-lucide="trending-up" class="w-5 h-5" style="color:var(--navy)"></i>
+        <h1 class="text-lg font-bold" style="color:var(--navy)">Account Receivables</h1>
+      </div>
+      <div class="grid grid-cols-4 gap-4 mb-5">
+        <div class="card col-span-1">
+          <div class="kpi-label mb-1">AR Balance</div>
+          <div class="flex items-center gap-2 mt-2">
+            <span class="text-lg font-bold text-gray-300">$</span>
+            <input type="number" id="ar-balance" placeholder="0.00" oninput="saveFinancials()" class="text-lg font-bold border-0 border-b border-gray-200 rounded-none px-0 focus:border-teal-400 focus:shadow-none" style="width:120px"/>
+          </div>
+        </div>
+        <div class="card text-center"><div class="kpi-label">Current</div><div class="text-xl font-bold mt-1 text-green-600" id="ar-current">$0</div></div>
+        <div class="card text-center"><div class="kpi-label">1–30 Days</div><div class="text-xl font-bold mt-1 text-amber-500" id="ar-30">$0</div></div>
+        <div class="card text-center"><div class="kpi-label">31–60 Days</div><div class="text-xl font-bold mt-1 text-orange-500" id="ar-60">$0</div></div>
+      </div>
+      <div class="grid grid-cols-2 gap-4 mb-5">
+        <div class="card text-center"><div class="kpi-label">61–90 Days</div><div class="text-xl font-bold mt-1 text-red-500" id="ar-90">$0</div></div>
+        <div class="card text-center"><div class="kpi-label">90+ Days</div><div class="text-xl font-bold mt-1 text-red-700" id="ar-90plus">$0</div></div>
+      </div>
+      <div class="card">
+        <div class="font-semibold text-sm mb-3" style="color:var(--navy)">Customer Aging</div>
+        <table>
+          <thead><tr><th>Customer</th><th>Invoice #</th><th>Date</th><th>Current</th><th>1-30</th><th>31-60</th><th>61-90</th><th>90+</th><th>Total</th></tr></thead>
+          <tbody id="ar-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ═══ PAGE: ACCOUNT PAYABLES ═══ -->
+    <div id="page-ap" class="page">
+      <div class="flex items-center gap-3 mb-5">
+        <i data-lucide="trending-down" class="w-5 h-5" style="color:var(--navy)"></i>
+        <h1 class="text-lg font-bold" style="color:var(--navy)">Account Payables</h1>
+      </div>
+      <div class="grid grid-cols-4 gap-4 mb-5">
+        <div class="card col-span-1">
+          <div class="kpi-label mb-1">AP Balance</div>
+          <div class="flex items-center gap-2 mt-2">
+            <span class="text-lg font-bold text-gray-300">$</span>
+            <input type="number" id="ap-balance" placeholder="0.00" oninput="saveFinancials()" class="text-lg font-bold border-0 border-b border-gray-200 rounded-none px-0 focus:border-teal-400 focus:shadow-none" style="width:120px"/>
+          </div>
+        </div>
+        <div class="card text-center"><div class="kpi-label">Current</div><div class="text-xl font-bold mt-1 text-green-600" id="ap-current">$0</div></div>
+        <div class="card text-center"><div class="kpi-label">1–30 Days</div><div class="text-xl font-bold mt-1 text-amber-500" id="ap-30">$0</div></div>
+        <div class="card text-center"><div class="kpi-label">31–60 Days</div><div class="text-xl font-bold mt-1 text-orange-500" id="ap-60">$0</div></div>
+      </div>
+      <div class="grid grid-cols-2 gap-4 mb-5">
+        <div class="card text-center"><div class="kpi-label">61–90 Days</div><div class="text-xl font-bold mt-1 text-red-500" id="ap-90">$0</div></div>
+        <div class="card text-center"><div class="kpi-label">90+ Days</div><div class="text-xl font-bold mt-1 text-red-700" id="ap-90plus">$0</div></div>
+      </div>
+      <div class="card">
+        <div class="font-semibold text-sm mb-3" style="color:var(--navy)">Vendor Aging</div>
+        <table>
+          <thead><tr><th>Vendor</th><th>Bill #</th><th>Date</th><th>Current</th><th>1-30</th><th>31-60</th><th>61-90</th><th>90+</th><th>Total</th></tr></thead>
+          <tbody id="ap-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ═══ PAGE: RECONCILIATION ═══ -->
+    <div id="page-reconciliation" class="page">
+      <div class="flex items-center gap-3 mb-5">
+        <i data-lucide="git-merge" class="w-5 h-5" style="color:var(--navy)"></i>
+        <h1 class="text-lg font-bold" style="color:var(--navy)">ST ↔ QBO Reconciliation</h1>
+      </div>
+      <div class="flex gap-2 mb-5">
+        <button class="tab-btn active" onclick="reconTab('invoice')">Invoice Recon</button>
+        <button class="tab-btn" onclick="reconTab('payment')">Payment Recon</button>
+        <button class="tab-btn" onclick="reconTab('archeck')">AR Check</button>
+      </div>
+
+      <!-- Invoice Recon -->
+      <div id="recon-invoice" class="recon-tab">
+        <div class="grid grid-cols-2 gap-4 mb-5">
+          <div class="card">
+            <div class="font-semibold text-sm mb-3" style="color:var(--navy)">ST Invoices (Excel/CSV)</div>
+            <div class="upload-zone" onclick="alert('File upload: select ST invoice file')">
+              <i data-lucide="upload-cloud" class="w-8 h-8 mx-auto mb-2 text-gray-300"></i>
+              <div class="text-sm font-semibold text-gray-400">Drop file here or click to browse</div>
+              <div class="text-xs text-gray-300 mt-1">.xlsx, .csv</div>
+            </div>
+            <div class="mt-3">
+              <label class="text-xs font-semibold text-gray-500">Invoice # Column</label>
+              <select class="mt-1"><option>-- Select column --</option><option>Invoice Number</option><option>Ref #</option></select>
+            </div>
+          </div>
+          <div class="card">
+            <div class="font-semibold text-sm mb-3" style="color:var(--navy)">QBO Invoices (Excel/CSV)</div>
+            <div class="upload-zone" onclick="alert('File upload: select QBO invoice file')">
+              <i data-lucide="upload-cloud" class="w-8 h-8 mx-auto mb-2 text-gray-300"></i>
+              <div class="text-sm font-semibold text-gray-400">Drop file here or click to browse</div>
+              <div class="text-xs text-gray-300 mt-1">.xlsx, .csv</div>
+            </div>
+            <div class="mt-3">
+              <label class="text-xs font-semibold text-gray-500">Invoice # Column</label>
+              <select class="mt-1"><option>-- Select column --</option><option>Num</option><option>Invoice Number</option></select>
+            </div>
+          </div>
+        </div>
+        <div class="flex gap-3 mb-5">
+          <button class="btn-navy flex items-center gap-2" onclick="runInvoiceRecon()"><i data-lucide="play" class="w-3 h-3"></i> Run Invoice Reconciliation</button>
+          <button class="btn-teal flex items-center gap-2" onclick="saveReconToTracker()"><i data-lucide="save" class="w-3 h-3"></i> Save to Tracker</button>
+        </div>
+        <div class="card">
+          <div class="font-semibold text-sm mb-3" style="color:var(--navy)">Reconciliation Results</div>
+          <table><thead><tr><th>Invoice #</th><th>Customer</th><th>ST Amount</th><th>QBO Amount</th><th>Status</th></tr></thead>
+          <tbody id="recon-inv-body"></tbody></table>
+        </div>
+      </div>
+
+      <!-- Payment Recon -->
+      <div id="recon-payment" class="recon-tab" style="display:none">
+        <div class="grid grid-cols-2 gap-4 mb-5">
+          <div class="card">
+            <div class="font-semibold text-sm mb-3" style="color:var(--navy)">ST Payments (Excel/CSV)</div>
+            <div class="upload-zone" onclick="alert('Select ST payments file')">
+              <i data-lucide="upload-cloud" class="w-8 h-8 mx-auto mb-2 text-gray-300"></i>
+              <div class="text-sm font-semibold text-gray-400">Drop file here or click to browse</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="font-semibold text-sm mb-3" style="color:var(--navy)">QBO Payments (Excel/CSV)</div>
+            <div class="upload-zone" onclick="alert('Select QBO payments file')">
+              <i data-lucide="upload-cloud" class="w-8 h-8 mx-auto mb-2 text-gray-300"></i>
+              <div class="text-sm font-semibold text-gray-400">Drop file here or click to browse</div>
+            </div>
+          </div>
+        </div>
+        <button class="btn-navy flex items-center gap-2 mb-5" onclick="runPaymentRecon()"><i data-lucide="play" class="w-3 h-3"></i> Run Payment Reconciliation</button>
+        <div class="card">
+          <table><thead><tr><th>Payment #</th><th>Customer</th><th>ST Amount</th><th>QBO Amount</th><th>Status</th></tr></thead>
+          <tbody id="recon-pay-body"></tbody></table>
+        </div>
+      </div>
+
+      <!-- AR Check -->
+      <div id="recon-archeck" class="recon-tab" style="display:none">
+        <div class="grid grid-cols-2 gap-4">
+          <div class="card">
+            <div class="kpi-label mb-2">ST AR Balance</div>
+            <input type="number" id="ar-st-bal" placeholder="0.00" class="text-xl font-bold"/>
+          </div>
+          <div class="card">
+            <div class="kpi-label mb-2">QBO AR Balance</div>
+            <input type="number" id="ar-qbo-bal" placeholder="0.00" class="text-xl font-bold"/>
+          </div>
+        </div>
+        <div class="mt-4 card flex items-center gap-4">
+          <span class="text-sm font-semibold text-gray-600">Variance:</span>
+          <span class="text-2xl font-bold" id="ar-variance" style="color:var(--navy)">$0.00</span>
+          <button class="btn-teal ml-auto" onclick="calcArVariance()">Calculate</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ PAGE: BANKS & CREDIT CARDS ═══ -->
+    <div id="page-banks" class="page">
+      <div class="flex items-center gap-3 mb-5">
+        <i data-lucide="building-2" class="w-5 h-5" style="color:var(--navy)"></i>
+        <h1 class="text-lg font-bold" style="color:var(--navy)">Banks &amp; Credit Cards</h1>
+      </div>
+      <div class="flex gap-2 mb-5">
+        <button class="tab-btn active" onclick="bankTab('balances')">Balances</button>
+        <button class="tab-btn" onclick="bankTab('statements')">Statements</button>
+        <button class="tab-btn" onclick="bankTab('settings')">Settings</button>
+      </div>
+
+      <!-- Balances Tab -->
+      <div id="bank-balances">
+        <div class="grid grid-cols-3 gap-4" id="bank-cards-grid"></div>
+      </div>
+
+      <!-- Statements Tab -->
+      <div id="bank-statements" style="display:none">
+        <div class="grid grid-cols-4 gap-4">
+          <div class="col-span-1">
+            <div class="card mb-3">
+              <div class="font-semibold text-sm mb-2" style="color:var(--navy)">Accounts</div>
+              <div id="bank-account-list" class="space-y-1 text-xs text-gray-600">
+                <div class="p-2 rounded bg-blue-50 text-blue-700 font-semibold cursor-pointer">Freedom Chk-2292</div>
+                <div class="p-2 rounded hover:bg-gray-50 cursor-pointer">Freedom Sav-2309</div>
+                <div class="p-2 rounded hover:bg-gray-50 cursor-pointer">M&amp;T Chk-8061</div>
+                <div class="p-2 rounded hover:bg-gray-50 cursor-pointer">Capital One-2152</div>
+                <div class="p-2 rounded hover:bg-gray-50 cursor-pointer">AMEX-1002</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-span-3">
+            <div class="card mb-4">
+              <div class="upload-zone" onclick="alert('Upload bank statement file')">
+                <i data-lucide="upload-cloud" class="w-8 h-8 mx-auto mb-2 text-gray-300"></i>
+                <div class="text-sm font-semibold text-gray-400">Drop statement folder or click to upload</div>
+              </div>
+            </div>
+            <div class="grid grid-cols-4 gap-3 mb-4">
+              <div class="card text-center"><div class="kpi-label">Opening Balance</div><div class="font-bold mt-1" style="color:var(--navy)">$24,580</div></div>
+              <div class="card text-center"><div class="kpi-label">Closing Balance</div><div class="font-bold mt-1" style="color:var(--navy)">$31,240</div></div>
+              <div class="card text-center"><div class="kpi-label">Total Deposits</div><div class="font-bold mt-1 text-green-600">$94,320</div></div>
+              <div class="card text-center"><div class="kpi-label">Withdrawals</div><div class="font-bold mt-1 text-red-500">$87,660</div></div>
+            </div>
+            <div class="card">
+              <div class="flex items-center gap-2 mb-3">
+                <input type="text" placeholder="Search transactions…" class="text-xs w-52"/>
+                <div class="flex gap-1 ml-auto">
+                  <button class="tab-btn active text-xs px-3 py-1">All</button>
+                  <button class="tab-btn text-xs px-3 py-1">Deposits</button>
+                  <button class="tab-btn text-xs px-3 py-1">Withdrawals</button>
+                </div>
+              </div>
+              <table><thead><tr><th>Date</th><th>Description</th><th>Debit</th><th>Credit</th><th>Balance</th></tr></thead>
+              <tbody id="stmt-body"></tbody></table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings Tab -->
+      <div id="bank-settings" style="display:none">
+        <div class="card">
+          <div class="font-semibold text-sm mb-4" style="color:var(--navy)">Account Type Assignment</div>
+          <table>
+            <thead><tr><th>Account</th><th>Type</th><th>Institution</th><th>Last 4</th></tr></thead>
+            <tbody>
+              <tr><td>Freedom Chk-2292</td><td><select class="text-xs"><option>Checking</option><option>Savings</option><option>Credit Card</option></select></td><td>Freedom Bank</td><td>2292</td></tr>
+              <tr><td>Freedom Sav-2309</td><td><select class="text-xs"><option>Savings</option><option>Checking</option><option>Credit Card</option></select></td><td>Freedom Bank</td><td>2309</td></tr>
+              <tr><td>M&amp;T Chk-8061</td><td><select class="text-xs"><option>Checking</option><option>Savings</option></select></td><td>M&amp;T Bank</td><td>8061</td></tr>
+              <tr><td>Capital One-2152</td><td><select class="text-xs"><option>Credit Card</option><option>Checking</option></select></td><td>Capital One</td><td>2152</td></tr>
+              <tr><td>AMEX-1002</td><td><select class="text-xs"><option>Credit Card</option></select></td><td>American Express</td><td>1002</td></tr>
+            </tbody>
+          </table>
+          <button class="btn-navy mt-4">Save Settings</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ PAGE: LOAN ACCOUNTS ═══ -->
+    <div id="page-loans" class="page">
+      <div class="flex items-center gap-3 mb-5">
+        <i data-lucide="landmark" class="w-5 h-5" style="color:var(--navy)"></i>
+        <h1 class="text-lg font-bold" style="color:var(--navy)">Loan Accounts</h1>
+      </div>
+      <div class="card mb-5 flex items-center gap-6">
+        <div><div class="kpi-label">Total Outstanding</div><div class="text-2xl font-bold mt-1" style="color:var(--navy)" id="loan-total">$0</div></div>
+        <div><div class="kpi-label">Number of Loans</div><div class="text-2xl font-bold mt-1" style="color:var(--navy)">10</div></div>
+        <button class="btn-teal ml-auto" onclick="recalcLoans()">Recalculate Totals</button>
+      </div>
+      <div class="grid grid-cols-3 gap-4" id="loan-cards-grid"></div>
+    </div>
+
+    <!-- ═══ PAGE: DEPOSIT WORKINGS ═══ -->
+    <div id="page-deposits" class="page">
+      <div class="flex items-center gap-3 mb-5">
+        <i data-lucide="layers" class="w-5 h-5" style="color:var(--navy)"></i>
+        <h1 class="text-lg font-bold" style="color:var(--navy)">Deposit Workings</h1>
+      </div>
+      <div class="grid grid-cols-3 gap-4 mb-5">
+        <div class="card">
+          <div class="kpi-label mb-1">Total Deposited</div>
+          <div class="text-2xl font-bold" style="color:var(--navy)" id="dep-total">$0</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label mb-1">Undeposited Funds</div>
+          <input type="number" id="dep-undeposited" placeholder="0.00" oninput="saveFinancials()" class="text-xl font-bold mt-1 border-0 border-b border-gray-200 rounded-none px-0" style="width:160px"/>
+        </div>
+        <div class="card">
+          <div class="kpi-label mb-1">Uncategorized Income</div>
+          <input type="number" id="dep-uncategorized" placeholder="0.00" oninput="saveFinancials()" class="text-xl font-bold mt-1 border-0 border-b border-gray-200 rounded-none px-0" style="width:160px"/>
+        </div>
+      </div>
+      <div class="card">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="font-semibold text-sm" style="color:var(--navy)">Deposit Register</div>
+          <button class="btn-teal ml-auto flex items-center gap-1" onclick="addDepositRow()"><i data-lucide="plus" class="w-3 h-3"></i> Add Deposit</button>
+        </div>
+        <table>
+          <thead><tr><th>Deposit Date</th><th>Bank</th><th>Payment IDs</th><th>Amount</th><th></th></tr></thead>
+          <tbody id="deposit-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ═══ PAGE: REPORTING ═══ -->
+    <div id="page-reporting" class="page">
+      <div class="flex items-center gap-3 mb-5">
+        <i data-lucide="bar-chart-2" class="w-5 h-5" style="color:var(--navy)"></i>
+        <h1 class="text-lg font-bold" style="color:var(--navy)">Reporting</h1>
+      </div>
+      <div class="grid grid-cols-3 gap-4 mb-5">
+        <div class="card hover:shadow-md cursor-pointer transition-shadow border-2 hover:border-teal-400">
+          <div class="flex items-center gap-3 mb-2"><i data-lucide="bar-chart-2" class="w-5 h-5" style="color:var(--teal)"></i><span class="font-semibold text-sm" style="color:var(--navy)">P&amp;L Summary</span></div>
+          <div class="text-xs text-gray-400">Income statement for selected period</div>
+        </div>
+        <div class="card hover:shadow-md cursor-pointer transition-shadow border-2 hover:border-teal-400">
+          <div class="flex items-center gap-3 mb-2"><i data-lucide="layout" class="w-5 h-5" style="color:var(--teal)"></i><span class="font-semibold text-sm" style="color:var(--navy)">Balance Sheet</span></div>
+          <div class="text-xs text-gray-400">Assets, liabilities &amp; equity snapshot</div>
+        </div>
+        <div class="card hover:shadow-md cursor-pointer transition-shadow border-2 hover:border-teal-400">
+          <div class="flex items-center gap-3 mb-2"><i data-lucide="activity" class="w-5 h-5" style="color:var(--teal)"></i><span class="font-semibold text-sm" style="color:var(--navy)">Cash Flow</span></div>
+          <div class="text-xs text-gray-400">Cash flow statement</div>
+        </div>
+      </div>
+      <div class="card mb-5">
+        <div class="font-semibold text-sm mb-4" style="color:var(--navy)">Financial Data Input</div>
+        <div class="grid grid-cols-5 gap-4">
+          <div><label class="kpi-label block mb-1">Revenue</label><input type="number" id="rep-revenue" placeholder="0.00" oninput="saveFinancials();renderPL()"/></div>
+          <div><label class="kpi-label block mb-1">COGS</label><input type="number" id="rep-cogs" placeholder="0.00" oninput="renderPL()"/></div>
+          <div><label class="kpi-label block mb-1">Gross Profit</label><input type="number" id="rep-gp" placeholder="auto" disabled class="bg-gray-50"/></div>
+          <div><label class="kpi-label block mb-1">Expenses</label><input type="number" id="rep-expenses" placeholder="0.00" oninput="renderPL()"/></div>
+          <div><label class="kpi-label block mb-1">Net Income</label><input type="number" id="rep-ni" placeholder="auto" disabled class="bg-gray-50" id="rep-net-income"/></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="font-semibold text-sm" style="color:var(--navy)">P&amp;L Summary</div>
+          <button class="btn-teal ml-auto flex items-center gap-1" onclick="exportPL()"><i data-lucide="download" class="w-3 h-3"></i> Export to Excel</button>
+        </div>
+        <table id="pl-table">
+          <thead><tr><th>Line Item</th><th class="text-right">Amount</th></tr></thead>
+          <tbody id="pl-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ═══ PAGE: FULL CHECKLIST ═══ -->
+    <div id="page-tracker" class="page">
+      <div class="flex items-center gap-3 mb-5">
+        <i data-lucide="clipboard-list" class="w-5 h-5" style="color:var(--navy)"></i>
+        <h1 class="text-lg font-bold" style="color:var(--navy)">Full Checklist</h1>
+        <div class="ml-auto flex items-center gap-3">
+          <span class="text-xs text-gray-400" id="tracker-progress-label"></span>
+          <button class="btn-teal flex items-center gap-1" onclick="markAllCompleted()"><i data-lucide="check-check" class="w-3 h-3"></i> Mark All Done</button>
+          <button class="btn-navy flex items-center gap-1" onclick="resetTracker()"><i data-lucide="rotate-ccw" class="w-3 h-3"></i> Reset</button>
+        </div>
+      </div>
+      <div id="tracker-content"></div>
+    </div>
+
+    <!-- ═══ PAGE: HISTORY ═══ -->
+    <div id="page-history" class="page">
+      <div class="flex items-center gap-3 mb-5">
+        <i data-lucide="history" class="w-5 h-5" style="color:var(--navy)"></i>
+        <h1 class="text-lg font-bold" style="color:var(--navy)">History</h1>
+      </div>
+      <div id="history-content">
+        <div class="card text-center text-gray-400 text-sm py-12">No history yet. Complete a period and it will appear here.</div>
+      </div>
+    </div>
+
+  </div><!-- /main-content -->
+</div><!-- /main area -->
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════════════════
+const PATHWAY_STEPS = [
+  {stepNumber:1,section:"Invoice Reconciliation",description:"Check Invoice Status by Invoice Reconciliation"},
+  {stepNumber:2,section:"Invoice Reconciliation",description:"Export all remaining invoices from ST to QBO"},
+  {stepNumber:3,section:"Invoice Reconciliation",description:"Correct all the wrong invoices in QBO"},
+  {stepNumber:4,section:"Invoice Reconciliation",description:"Invoice ST = Invoice QBO (Final Check)"},
+  {stepNumber:5,section:"Payment Reconciliation",description:"Check payment status by Payment Reconciliation"},
+  {stepNumber:6,section:"Payment Reconciliation",description:"Export all remaining payments from ST to QBO"},
+  {stepNumber:7,section:"Payment Reconciliation",description:"Correct all the wrong payments in QBO"},
+  {stepNumber:8,section:"Payment Reconciliation",description:"Payments ST = Payments QBO (Final Check)"},
+  {stepNumber:9,section:"AR Reconciliation",description:"All invoices & payments match in QBO and Service Titan"},
+  {stepNumber:10,section:"AR Reconciliation",description:"Correct AR unless mistake by previous balances"},
+  {stepNumber:11,section:"AR Reconciliation",description:"AR ST = AR QBO (Final Check)"},
+  {stepNumber:12,section:"Bank Deposits Workings",description:"Assign Payment IDs for bank deposits from statements"},
+  {stepNumber:13,section:"Bank Deposits Workings",description:"Review undeposited funds"},
+  {stepNumber:14,section:"Bank Deposits Workings",description:"Review uncategorized income"},
+  {stepNumber:15,section:"Loan Journal Entries",description:"Freedom Loan – 3731"},
+  {stepNumber:16,section:"Loan Journal Entries",description:"Freedom Loan – 3762"},
+  {stepNumber:17,section:"Loan Journal Entries",description:"Freedom Loan – 3811"},
+  {stepNumber:18,section:"Loan Journal Entries",description:"Freedom Loan – 8715"},
+  {stepNumber:19,section:"Loan Journal Entries",description:"Freedom Loan – 4488"},
+  {stepNumber:20,section:"Loan Journal Entries",description:"M&T Loan – 5411/0018"},
+  {stepNumber:21,section:"Loan Journal Entries",description:"M&T LOC – 6001"},
+  {stepNumber:22,section:"Loan Journal Entries",description:"GM Financial – 9016"},
+  {stepNumber:23,section:"Loan Journal Entries",description:"Guideline 401K Clearing"},
+  {stepNumber:24,section:"Loan Journal Entries",description:"M&T – 6274"},
+  {stepNumber:25,section:"Loan Journal Entries",description:"M&T – 6387"},
+  {stepNumber:26,section:"Loan Journal Entries",description:"M&T – 7706"},
+  {stepNumber:27,section:"Loan Journal Entries",description:"M&T – 7786"},
+  {stepNumber:28,section:"Bank & Credit Card Feed Matching",description:"Freedom Chk – 2292"},
+  {stepNumber:29,section:"Bank & Credit Card Feed Matching",description:"Freedom Sav – 2309"},
+  {stepNumber:30,section:"Bank & Credit Card Feed Matching",description:"M&T Chk – 8061"},
+  {stepNumber:31,section:"Bank & Credit Card Feed Matching",description:"M&T Money Market Sweep"},
+  {stepNumber:32,section:"Bank & Credit Card Feed Matching",description:"Capital One Spark – 2152"},
+  {stepNumber:33,section:"Bank & Credit Card Feed Matching",description:"WinSupply – 5555"},
+  {stepNumber:34,section:"Bank & Credit Card Feed Matching",description:"AMEX 1002"},
+  {stepNumber:35,section:"Bank & Credit Card Feed Matching",description:"M&T CC – 6058"},
+  {stepNumber:36,section:"Bank & Credit Card Feed Matching",description:"Quicksilver – 5998"},
+  {stepNumber:37,section:"Bank & Credit Card Feed Matching",description:"Savor – 3956"},
+  {stepNumber:38,section:"Bank & Credit Card Feed Matching",description:"Shell – 6406"},
+  {stepNumber:39,section:"Bank & Credit Card Feed Matching",description:"HD Commercial – 6664"},
+  {stepNumber:40,section:"Bank & Credit Card Feed Matching",description:"Calculate EPD for HD Commercial 6664 CC"},
+  {stepNumber:41,section:"Transaction Categorization",description:"Categorize necessary transactions"},
+  {stepNumber:42,section:"Transaction Categorization",description:"Ensure no transactions left out in bank/CC feed"},
+  {stepNumber:43,section:"Transaction Categorization",description:"Check no transactions left unmatched"},
+  {stepNumber:44,section:"Balance Reconciliation – Banks, CC & Loans",description:"Reconcile bank account balances (QBO vs Statements)"},
+  {stepNumber:45,section:"Balance Reconciliation – Banks, CC & Loans",description:"Reconcile loan account balances (QBO vs Statements)"},
+  {stepNumber:46,section:"Balance Reconciliation – Banks, CC & Loans",description:"Reconcile credit card balances (QBO vs Statements)"},
+  {stepNumber:47,section:"P&L and Balance Sheet Analysis",description:"Identify & resolve unusual entries in P&L and BS"},
+  {stepNumber:48,section:"P&L and Balance Sheet Analysis",description:"Analyze trends and overall status of P&L and BS"},
+  {stepNumber:49,section:"Client Communication",description:"Report: Payment IDs remaining under Undeposited Funds"},
+  {stepNumber:50,section:"Client Communication",description:"Report: Deposits under Uncategorized Income"},
+  {stepNumber:51,section:"Client Communication",description:"Report: Expenses under Uncategorized Expenses"},
+  {stepNumber:52,section:"Client Communication",description:"Report: Any other Uncategorized heading items"},
+  {stepNumber:53,section:"Client Communication",description:"Report: EPD calculation for HD Commercial CC"},
+  {stepNumber:54,section:"Client Communication",description:"Report: Unmatched deposits/withdrawals in QBO"},
+  {stepNumber:55,section:"Client Communication",description:"Report: AP Insights and AP Ageing"},
+  {stepNumber:56,section:"Client Communication",description:"Report: Any other queries"},
+  {stepNumber:57,section:"Final Reporting",description:"Prepare P&L Account"},
+  {stepNumber:58,section:"Final Reporting",description:"Prepare Balance Sheet (BS)"},
+  {stepNumber:59,section:"Final Reporting",description:"Prepare Cash Flow Statement (CFS)"},
+];
+
+const SECTIONS = [...new Set(PATHWAY_STEPS.map(s=>s.section))];
+
+const BANK_ACCOUNTS = [
+  {name:"Freedom Chk-2292",type:"Checking",institution:"Freedom Bank"},
+  {name:"Freedom Sav-2309",type:"Savings",institution:"Freedom Bank"},
+  {name:"M&T Chk-8061",type:"Checking",institution:"M&T Bank"},
+  {name:"M&T Money Market",type:"Savings",institution:"M&T Bank"},
+  {name:"Capital One-2152",type:"Credit Card",institution:"Capital One"},
+  {name:"WinSupply-5555",type:"Credit Card",institution:"WinSupply"},
+  {name:"AMEX-1002",type:"Credit Card",institution:"American Express"},
+  {name:"M&T CC-6058",type:"Credit Card",institution:"M&T Bank"},
+  {name:"Quicksilver-5998",type:"Credit Card",institution:"Capital One"},
+  {name:"Savor-3956",type:"Credit Card",institution:"Capital One"},
+  {name:"Shell-6406",type:"Credit Card",institution:"Shell"},
+  {name:"HD Commercial-6664",type:"Credit Card",institution:"Home Depot"},
+];
+
+const LOAN_ACCOUNTS = [
+  {name:"Freedom Loan – 3731",balance:142800,payment:3200,rate:5.25},
+  {name:"Freedom Loan – 3762",balance:89400,payment:1800,rate:4.75},
+  {name:"Freedom Loan – 3811",balance:210000,payment:4100,rate:5.50},
+  {name:"Freedom Loan – 8715",balance:67500,payment:1400,rate:6.00},
+  {name:"Freedom Loan – 4488",balance:320000,payment:5800,rate:5.00},
+  {name:"M&T Loan – 5411/0018",balance:485000,payment:8200,rate:4.90},
+  {name:"M&T LOC – 6001",balance:150000,payment:0,rate:7.25},
+  {name:"GM Financial – 9016",balance:38200,payment:820,rate:3.90},
+  {name:"Guideline 401K Clearing",balance:0,payment:0,rate:0},
+  {name:"M&T – 6274",balance:95000,payment:1950,rate:5.15},
+];
+
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+
+// ═══════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════
+let state = {
+  currentPage: 'overview',
+  selectedMonth: new Date().getMonth()+1,
+  selectedYear: new Date().getFullYear(),
+  sidebarCollapsed: false,
+};
+
+let stepStatuses = {};
+let financials = {};
+let charts = {};
+
+// ═══════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  // Restore sidebar state
+  const sc = localStorage.getItem('infin-sidebar-collapsed');
+  if(sc==='true') toggleSidebar();
+
+  // Restore period
+  const sp = localStorage.getItem('infin-selected-period');
+  if(sp){
+    const p = JSON.parse(sp);
+    state.selectedMonth = p.month;
+    state.selectedYear = p.year;
+  }
+  document.getElementById('sel-month').value = state.selectedMonth;
+  document.getElementById('sel-year').value = state.selectedYear;
+
+  loadData();
+  initMockData();
+  renderBankCards();
+  renderLoanCards();
+  renderStatementRows();
+  renderARTable();
+  renderAPTable();
+  renderDepositRows();
+  renderInvoiceTable();
+  renderPaymentTables();
+  renderReconResults();
+  updatePeriodLabel();
+  navigate('overview');
+
+  lucide.createIcons();
+});
+
+// ═══════════════════════════════════════════════════════════
+// PERIOD
+// ═══════════════════════════════════════════════════════════
+function periodChanged(){
+  state.selectedMonth = parseInt(document.getElementById('sel-month').value);
+  state.selectedYear = parseInt(document.getElementById('sel-year').value);
+  localStorage.setItem('infin-selected-period', JSON.stringify({month:state.selectedMonth,year:state.selectedYear}));
+  loadData();
+  updatePeriodLabel();
+  if(state.currentPage==='overview') renderOverview();
+  if(state.currentPage==='tracker') renderTracker();
+}
+
+function updatePeriodLabel(){
+  const m = MONTHS[state.selectedMonth-1];
+  document.getElementById('period-label').textContent = `${m} ${state.selectedYear}`;
+  document.getElementById('tracker-id').textContent = `TRK-${state.selectedYear}-${String(state.selectedMonth).padStart(2,'0')}`;
+}
+
+function newTracker(){
+  const key = `infin-steps-${state.selectedMonth}-${state.selectedYear}`;
+  if(localStorage.getItem(key)){
+    if(!confirm('Tracker already exists for this period. Reset it?')) return;
+  }
+  stepStatuses = {};
+  saveData();
+  if(state.currentPage==='tracker') renderTracker();
+  if(state.currentPage==='overview') renderOverview();
+  alert(`New tracker created for ${MONTHS[state.selectedMonth-1]} ${state.selectedYear}`);
+}
+
+// ═══════════════════════════════════════════════════════════
+// STORAGE
+// ═══════════════════════════════════════════════════════════
+function periodKey(prefix){ return `${prefix}-${state.selectedMonth}-${state.selectedYear}`; }
+
+function loadData(){
+  const raw = localStorage.getItem(periodKey('infin-steps'));
+  stepStatuses = raw ? JSON.parse(raw) : {};
+  const rawF = localStorage.getItem(periodKey('infin-financials'));
+  financials = rawF ? JSON.parse(rawF) : {};
+  // Populate financial inputs
+  if(document.getElementById('ar-balance')) document.getElementById('ar-balance').value = financials.arBalance||'';
+  if(document.getElementById('ap-balance')) document.getElementById('ap-balance').value = financials.apBalance||'';
+  if(document.getElementById('dep-undeposited')) document.getElementById('dep-undeposited').value = financials.undepositedFunds||'';
+  if(document.getElementById('dep-uncategorized')) document.getElementById('dep-uncategorized').value = financials.uncategorizedIncome||'';
+  if(document.getElementById('rep-revenue')) document.getElementById('rep-revenue').value = financials.revenue||'';
+}
+
+function saveData(){
+  localStorage.setItem(periodKey('infin-steps'), JSON.stringify(stepStatuses));
+}
+
+function saveFinancials(){
+  financials.arBalance = parseFloat(document.getElementById('ar-balance')?.value)||0;
+  financials.apBalance = parseFloat(document.getElementById('ap-balance')?.value)||0;
+  financials.revenue = parseFloat(document.getElementById('rep-revenue')?.value)||0;
+  financials.undepositedFunds = parseFloat(document.getElementById('dep-undeposited')?.value)||0;
+  financials.uncategorizedIncome = parseFloat(document.getElementById('dep-uncategorized')?.value)||0;
+  localStorage.setItem(periodKey('infin-financials'), JSON.stringify(financials));
+}
+
+// ═══════════════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════════════
+function navigate(page){
+  // Hide all pages
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  // Show target
+  const el = document.getElementById('page-'+page);
+  if(el) el.classList.add('active');
+  // Active nav
+  document.querySelectorAll('.nav-item').forEach(n=>{
+    if(n.getAttribute('onclick')===`navigate('${page}')`) n.classList.add('active');
+  });
+  state.currentPage = page;
+  // Page-specific renders
+  if(page==='overview') renderOverview();
+  if(page==='tracker') renderTracker();
+  if(page==='history') renderHistory();
+  if(page==='reporting') renderPL();
+  // Scroll to top
+  document.getElementById('main-content').scrollTop = 0;
+}
+
+// ═══════════════════════════════════════════════════════════
+// SIDEBAR
+// ═══════════════════════════════════════════════════════════
+function toggleSidebar(){
+  const sb = document.getElementById('sidebar');
+  state.sidebarCollapsed = !state.sidebarCollapsed;
+  sb.classList.toggle('collapsed', state.sidebarCollapsed);
+  const icon = document.getElementById('collapse-icon');
+  if(state.sidebarCollapsed){
+    icon.setAttribute('data-lucide','panel-left-open');
+  } else {
+    icon.setAttribute('data-lucide','panel-left-close');
+  }
+  localStorage.setItem('infin-sidebar-collapsed', state.sidebarCollapsed?'true':'false');
+  lucide.createIcons();
+}
+
+// ═══════════════════════════════════════════════════════════
+// OVERVIEW / CHARTS
+// ═══════════════════════════════════════════════════════════
+function renderOverview(){
+  const total = PATHWAY_STEPS.length;
+  let completed=0,inProgress=0,pending=0;
+  PATHWAY_STEPS.forEach(s=>{
+    const st = stepStatuses[s.stepNumber]||'PENDING';
+    if(st==='COMPLETED') completed++;
+    else if(st==='IN_PROGRESS') inProgress++;
+    else pending++;
+  });
+  const pct = Math.round((completed/total)*100);
+  document.getElementById('ov-progress').textContent = pct+'%';
+  document.getElementById('ov-progress-bar').style.width = pct+'%';
+  document.getElementById('ov-remaining').textContent = total-completed;
+
+  const rev = financials.revenue||0;
+  const ni = (financials.revenue||0) - (financials.cogs||0) - (financials.expenses||0);
+  document.getElementById('ov-revenue').textContent = fmt(rev);
+  document.getElementById('ov-net-income').textContent = fmt(ni);
+  document.getElementById('ov-ni-label').textContent = ni>=0 ? 'Profitable' : 'Loss';
+
+  const ar = financials.arBalance||0;
+  const ap = financials.apBalance||0;
+  document.getElementById('ov-ar').textContent = fmt(ar);
+  document.getElementById('ov-ap').textContent = fmt(ap);
+
+  // Donut chart
+  destroyChart('chart-donut');
+  charts['chart-donut'] = new Chart(document.getElementById('chart-donut'),{
+    type:'doughnut',
+    data:{
+      labels:['Completed','In Progress','Pending'],
+      datasets:[{data:[completed,inProgress,pending],backgroundColor:['#22c55e','#f59e0b','#e2e8f0'],borderWidth:0}]
+    },
+    options:{responsive:true,cutout:'70%',plugins:{legend:{position:'bottom',labels:{font:{size:10},boxWidth:10}}}}
+  });
+
+  // Section progress
+  const spList = document.getElementById('section-progress-list');
+  spList.innerHTML='';
+  SECTIONS.forEach(sec=>{
+    const secSteps = PATHWAY_STEPS.filter(s=>s.section===sec);
+    const secComp = secSteps.filter(s=>(stepStatuses[s.stepNumber]||'PENDING')==='COMPLETED').length;
+    const secPct = Math.round((secComp/secSteps.length)*100);
+    spList.innerHTML+=`<div>
+      <div class="flex justify-between mb-0.5">
+        <span class="text-xs font-medium text-gray-600 truncate" style="max-width:200px" title="${sec}">${sec}</span>
+        <span class="text-xs text-gray-400">${secComp}/${secSteps.length}</span>
+      </div>
+      <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${secPct}%"></div></div>
+    </div>`;
+  });
+
+  // Trend chart
+  const trendMonths = getLast6Months();
+  destroyChart('chart-trend');
+  charts['chart-trend'] = new Chart(document.getElementById('chart-trend'),{
+    type:'line',
+    data:{
+      labels: trendMonths.map(m=>m.label),
+      datasets:[
+        {label:'Revenue',data:[285000,310000,298000,325000,312000,rev||340000],borderColor:'#0F2B5B',backgroundColor:'rgba(15,43,91,.08)',fill:true,tension:.4,borderWidth:2,pointRadius:3},
+        {label:'Net Income',data:[42000,58000,51000,67000,55000,ni||72000],borderColor:'#2BBCC4',backgroundColor:'rgba(43,188,196,.08)',fill:true,tension:.4,borderWidth:2,pointRadius:3}
+      ]
+    },
+    options:{responsive:true,plugins:{legend:{labels:{font:{size:10},boxWidth:10}}},scales:{y:{ticks:{font:{size:9},callback:v=>'$'+v.toLocaleString()},grid:{color:'#f1f5f9'}},x:{ticks:{font:{size:9}},grid:{display:false}}}}
+  });
+
+  // AR bar chart
+  destroyChart('chart-ar-bar');
+  charts['chart-ar-bar'] = new Chart(document.getElementById('chart-ar-bar'),{
+    type:'bar',
+    data:{
+      labels: trendMonths.map(m=>m.label),
+      datasets:[{label:'AR Balance',data:[180000,165000,190000,175000,188000,ar||195000],backgroundColor:'rgba(15,43,91,.7)',borderRadius:6}]
+    },
+    options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{ticks:{font:{size:9},callback:v=>'$'+v.toLocaleString()},grid:{color:'#f1f5f9'}},x:{ticks:{font:{size:9}},grid:{display:false}}}}
+  });
+
+  lucide.createIcons();
+}
+
+function destroyChart(id){
+  if(charts[id]){charts[id].destroy();delete charts[id];}
+}
+
+function getLast6Months(){
+  const result=[];
+  let m=state.selectedMonth,y=state.selectedYear;
+  for(let i=5;i>=0;i--){
+    let mm=m-i; let yy=y;
+    while(mm<1){mm+=12;yy--;}
+    result.push({label:MONTHS[mm-1].slice(0,3)+' '+yy,month:mm,year:yy});
+  }
+  return result;
+}
+
+function fmt(n){
+  return '$'+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:0});
+}
+
+// ═══════════════════════════════════════════════════════════
+// TRACKER
+// ═══════════════════════════════════════════════════════════
+function renderTracker(){
+  const container = document.getElementById('tracker-content');
+  container.innerHTML='';
+  const total=PATHWAY_STEPS.length;
+  const completed=PATHWAY_STEPS.filter(s=>(stepStatuses[s.stepNumber]||'PENDING')==='COMPLETED').length;
+  const inProgress=PATHWAY_STEPS.filter(s=>(stepStatuses[s.stepNumber]||'PENDING')==='IN_PROGRESS').length;
+  document.getElementById('tracker-progress-label').textContent=`${completed} completed, ${inProgress} in progress, ${total-completed-inProgress} pending`;
+
+  SECTIONS.forEach(sec=>{
+    const secSteps=PATHWAY_STEPS.filter(s=>s.section===sec);
+    const secComp=secSteps.filter(s=>(stepStatuses[s.stepNumber]||'PENDING')==='COMPLETED').length;
+    const secIP=secSteps.filter(s=>(stepStatuses[s.stepNumber]||'PENDING')==='IN_PROGRESS').length;
+    const pct=Math.round((secComp/secSteps.length)*100);
+    const secEl=document.createElement('div');
+    secEl.className='mb-4';
+    let stepsHtml='';
+    secSteps.forEach(step=>{
+      const st=stepStatuses[step.stepNumber]||'PENDING';
+      let icon='',cls='';
+      if(st==='PENDING'){icon='○';cls='pending';}
+      else if(st==='IN_PROGRESS'){icon='◷';cls='in_progress';}
+      else{icon='✓';cls='completed';}
+      stepsHtml+=`<div class="flex items-center gap-3 py-2 px-3 rounded-lg hover:bg-gray-50 transition-colors">
+        <button class="step-btn ${cls}" onclick="cycleStep(${step.stepNumber})" title="Click to change status">${icon}</button>
+        <span class="text-xs font-semibold text-gray-400 w-5 text-right flex-shrink-0">${step.stepNumber}</span>
+        <span class="text-sm text-gray-700 flex-1">${step.description}</span>
+        <span class="status-badge ${st==='COMPLETED'?'badge-green':st==='IN_PROGRESS'?'badge-amber':'badge-gray'}">${st==='IN_PROGRESS'?'In Progress':st.charAt(0)+st.slice(1).toLowerCase()}</span>
+      </div>`;
+    });
+    secEl.innerHTML=`
+      <div class="card">
+        <div class="flex items-center gap-3 mb-3">
+          <div class="font-bold text-sm" style="color:var(--navy)">${sec}</div>
+          <span class="text-xs text-gray-400">${secComp}/${secSteps.length} completed</span>
+          ${secIP>0?`<span class="status-badge badge-amber">${secIP} in progress</span>`:''}
+          <div class="ml-auto text-xs font-bold" style="color:${pct===100?'#22c55e':'var(--teal)'}">${pct}%</div>
+        </div>
+        <div class="progress-bar-bg mb-3"><div class="progress-bar-fill" style="width:${pct}%;background:${pct===100?'#22c55e':'var(--teal)'}"></div></div>
+        <div class="divide-y divide-gray-50">${stepsHtml}</div>
+      </div>`;
+    container.appendChild(secEl);
+  });
+  lucide.createIcons();
+}
+
+function cycleStep(stepNumber){
+  const current=stepStatuses[stepNumber]||'PENDING';
+  const next={PENDING:'IN_PROGRESS',IN_PROGRESS:'COMPLETED',COMPLETED:'PENDING'};
+  stepStatuses[stepNumber]=next[current];
+  saveData();
+  renderTracker();
+  updateHistory();
+}
+
+function markAllCompleted(){
+  if(!confirm('Mark all 59 steps as Completed?')) return;
+  PATHWAY_STEPS.forEach(s=>stepStatuses[s.stepNumber]='COMPLETED');
+  saveData();
+  renderTracker();
+  updateHistory();
+}
+
+function resetTracker(){
+  if(!confirm('Reset all steps to Pending?')) return;
+  stepStatuses={};
+  saveData();
+  renderTracker();
+  updateHistory();
+}
+
+// ═══════════════════════════════════════════════════════════
+// HISTORY
+// ═══════════════════════════════════════════════════════════
+function updateHistory(){
+  const key='infin-history';
+  let history=JSON.parse(localStorage.getItem(key)||'[]');
+  const total=PATHWAY_STEPS.length;
+  const completed=PATHWAY_STEPS.filter(s=>(stepStatuses[s.stepNumber]||'PENDING')==='COMPLETED').length;
+  const inProgress=PATHWAY_STEPS.filter(s=>(stepStatuses[s.stepNumber]||'PENDING')==='IN_PROGRESS').length;
+  const existing=history.findIndex(h=>h.month===state.selectedMonth&&h.year===state.selectedYear);
+  const entry={month:state.selectedMonth,year:state.selectedYear,completed,inProgress,pending:total-completed-inProgress,total,updatedAt:new Date().toISOString()};
+  if(existing>=0) history[existing]=entry;
+  else history.unshift(entry);
+  localStorage.setItem(key,JSON.stringify(history));
+}
+
+function renderHistory(){
+  const key='infin-history';
+  const history=JSON.parse(localStorage.getItem(key)||'[]');
+  const container=document.getElementById('history-content');
+  if(history.length===0){
+    container.innerHTML='<div class="card text-center text-gray-400 text-sm py-12">No history yet. Complete a period and it will appear here.</div>';
+    return;
+  }
+  container.innerHTML=history.map(h=>{
+    const pct=Math.round((h.completed/h.total)*100);
+    return `<div class="card mb-3">
+      <div class="flex items-center gap-4">
+        <div class="w-12 h-12 rounded-xl flex items-center justify-center font-black text-white text-xs" style="background:var(--navy)">${MONTHS[h.month-1].slice(0,3)}<br>${h.year}</div>
+        <div class="flex-1">
+          <div class="font-semibold text-sm" style="color:var(--navy)">${MONTHS[h.month-1]} ${h.year}</div>
+          <div class="progress-bar-bg mt-1.5 mb-1"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
+          <div class="flex gap-4 text-xs text-gray-500">
+            <span class="text-green-600 font-semibold">${h.completed} completed</span>
+            <span class="text-amber-600 font-semibold">${h.inProgress} in progress</span>
+            <span class="text-gray-400">${h.pending} pending</span>
+          </div>
+        </div>
+        <div class="text-2xl font-black" style="color:${pct===100?'#22c55e':'var(--teal)'}">${pct}%</div>
+        <button class="btn-navy text-xs" onclick="loadPeriod(${h.month},${h.year})">Load Period</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function loadPeriod(month,year){
+  state.selectedMonth=month; state.selectedYear=year;
+  document.getElementById('sel-month').value=month;
+  document.getElementById('sel-year').value=year;
+  loadData(); updatePeriodLabel();
+  navigate('tracker');
+}
+
+// ═══════════════════════════════════════════════════════════
+// MOCK DATA INIT
+// ═══════════════════════════════════════════════════════════
+function initMockData(){
+  // Invoice mock
+  const invBody=document.getElementById('inv-body');
+  const invoices=[
+    {id:'INV-10841',customer:'Hampden County Schools',date:'2026-03-02',amount:12450,status:'Paid'},
+    {id:'INV-10842',customer:'Springfield HVAC Center',date:'2026-03-04',amount:8320,status:'Open'},
+    {id:'INV-10843',customer:'Westfield Apartments',date:'2026-03-07',amount:5600,status:'Paid'},
+    {id:'INV-10844',customer:'Agawam Industrial',date:'2026-03-10',amount:21000,status:'Overdue'},
+    {id:'INV-10845',customer:'Chicopee Retail Plaza',date:'2026-03-12',amount:4800,status:'Open'},
+    {id:'INV-10846',customer:'East Longmeadow School',date:'2026-03-15',amount:9200,status:'Paid'},
+    {id:'INV-10847',customer:'Ludlow Medical Center',date:'2026-03-18',amount:15600,status:'Open'},
+    {id:'INV-10848',customer:'Palmer Town Hall',date:'2026-03-20',amount:3400,status:'Paid'},
+  ];
+  invoices.forEach(inv=>{
+    invBody.innerHTML+=`<tr>
+      <td class="font-mono text-blue-600">${inv.id}</td>
+      <td>${inv.customer}</td>
+      <td>${inv.date}</td>
+      <td class="font-semibold">$${inv.amount.toLocaleString()}</td>
+      <td><span class="status-badge ${inv.status==='Paid'?'badge-green':inv.status==='Overdue'?'badge-red':'badge-blue'}">${inv.status}</span></td>
+    </tr>`;
+  });
+
+  // AR mock
+  document.getElementById('ar-current').textContent='$64,200';
+  document.getElementById('ar-30').textContent='$28,400';
+  document.getElementById('ar-60').textContent='$12,800';
+  document.getElementById('ar-90').textContent='$5,600';
+  document.getElementById('ar-90plus').textContent='$3,200';
+
+  // AP mock
+  document.getElementById('ap-current').textContent='$38,500';
+  document.getElementById('ap-30').textContent='$14,200';
+  document.getElementById('ap-60').textContent='$6,800';
+  document.getElementById('ap-90').textContent='$2,100';
+  document.getElementById('ap-90plus').textContent='$800';
+}
+
+function renderARTable(){
+  const body=document.getElementById('ar-table-body');
+  const rows=[
+    {customer:'Hampden County Schools',inv:'INV-10841',date:'2026-03-02',current:12450,d30:0,d60:0,d90:0,d90p:0},
+    {customer:'Agawam Industrial',inv:'INV-10844',date:'2026-02-10',current:0,d30:21000,d60:0,d90:0,d90p:0},
+    {customer:'Westfield Apartments',inv:'INV-10849',date:'2026-01-15',current:0,d30:0,d60:5600,d90:0,d90p:0},
+    {customer:'Springfield HVAC',inv:'INV-10802',date:'2025-12-20',current:0,d30:0,d60:0,d90:8200,d90p:0},
+    {customer:'Chicopee Retail',inv:'INV-10788',date:'2025-11-10',current:0,d30:0,d60:0,d90:0,d90p:3200},
+  ];
+  body.innerHTML=rows.map(r=>{
+    const total=r.current+r.d30+r.d60+r.d90+r.d90p;
+    return `<tr>
+      <td class="font-semibold">${r.customer}</td><td class="font-mono text-xs text-blue-600">${r.inv}</td><td>${r.date}</td>
+      <td>${r.current?'$'+r.current.toLocaleString():'-'}</td>
+      <td>${r.d30?'$'+r.d30.toLocaleString():'-'}</td>
+      <td>${r.d60?'$'+r.d60.toLocaleString():'-'}</td>
+      <td>${r.d90?'$'+r.d90.toLocaleString():'-'}</td>
+      <td>${r.d90p?'$'+r.d90p.toLocaleString():'-'}</td>
+      <td class="font-bold">$${total.toLocaleString()}</td>
+    </tr>`;
+  }).join('');
+}
+
+function renderAPTable(){
+  const body=document.getElementById('ap-table-body');
+  const rows=[
+    {vendor:'Carrier HVAC Supply',bill:'BILL-2241',date:'2026-03-05',current:15600,d30:0,d60:0,d90:0,d90p:0},
+    {vendor:'Lennox Parts Inc.',bill:'BILL-2198',date:'2026-02-12',current:0,d30:8200,d60:0,d90:0,d90p:0},
+    {vendor:'Ferguson Enterprises',bill:'BILL-2156',date:'2026-01-20',current:0,d30:0,d60:4800,d90:0,d90p:0},
+    {vendor:'Wex Fleet Services',bill:'BILL-2102',date:'2025-12-15',current:0,d30:0,d60:0,d90:2100,d90p:0},
+    {vendor:'ADT Security',bill:'BILL-2088',date:'2025-11-08',current:0,d30:0,d60:0,d90:0,d90p:800},
+  ];
+  body.innerHTML=rows.map(r=>{
+    const total=r.current+r.d30+r.d60+r.d90+r.d90p;
+    return `<tr>
+      <td class="font-semibold">${r.vendor}</td><td class="font-mono text-xs text-blue-600">${r.bill}</td><td>${r.date}</td>
+      <td>${r.current?'$'+r.current.toLocaleString():'-'}</td>
+      <td>${r.d30?'$'+r.d30.toLocaleString():'-'}</td>
+      <td>${r.d60?'$'+r.d60.toLocaleString():'-'}</td>
+      <td>${r.d90?'$'+r.d90.toLocaleString():'-'}</td>
+      <td>${r.d90p?'$'+r.d90p.toLocaleString():'-'}</td>
+      <td class="font-bold">$${total.toLocaleString()}</td>
+    </tr>`;
+  }).join('');
+}
+
+function renderBankCards(){
+  const grid=document.getElementById('bank-cards-grid');
+  const balances=[31240,8420,54800,22000,8640,2100,5480,3200,1800,920,640,1540];
+  grid.innerHTML=BANK_ACCOUNTS.map((acc,i)=>`
+    <div class="bank-card">
+      <div class="flex items-center gap-2 mb-3">
+        <div class="w-7 h-7 rounded-lg flex items-center justify-center text-white text-xs font-bold flex-shrink-0" style="background:${acc.type==='Credit Card'?'#dc2626':'#0F2B5B'}">${acc.type==='Credit Card'?'CC':'BK'}</div>
+        <div>
+          <div class="text-xs font-bold text-gray-700 leading-tight">${acc.name}</div>
+          <div class="text-[10px] text-gray-400">${acc.type} · ${acc.institution}</div>
+        </div>
+      </div>
+      <div class="kpi-label mb-1">Balance</div>
+      <div class="flex items-center gap-1">
+        <span class="text-gray-300 font-bold">$</span>
+        <input type="number" value="${balances[i]}" class="font-bold text-base border-0 border-b border-gray-200 rounded-none px-0 focus:border-teal-400 focus:shadow-none" style="width:110px;color:${acc.type==='Credit Card'?'#dc2626':'var(--navy)'}"/>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderLoanCards(){
+  const grid=document.getElementById('loan-cards-grid');
+  let total=0;
+  LOAN_ACCOUNTS.forEach(l=>total+=l.balance);
+  document.getElementById('loan-total').textContent=fmt(total);
+  grid.innerHTML=LOAN_ACCOUNTS.map((l,i)=>`
+    <div class="loan-card">
+      <div class="flex items-center gap-2 mb-3">
+        <div class="w-7 h-7 rounded-lg flex items-center justify-center text-white text-[10px] font-bold flex-shrink-0" style="background:var(--navy)">LN</div>
+        <div class="text-xs font-bold text-gray-700">${l.name}</div>
+      </div>
+      <div class="grid grid-cols-3 gap-2">
+        <div><div class="kpi-label text-[9px]">Balance</div>
+          <input type="number" value="${l.balance}" onchange="recalcLoans()" class="font-bold text-xs border-0 border-b border-gray-200 rounded-none px-0 focus:border-teal-400 focus:shadow-none w-full" style="color:var(--navy)"/></div>
+        <div><div class="kpi-label text-[9px]">Monthly Pmt</div>
+          <input type="number" value="${l.payment}" class="text-xs border-0 border-b border-gray-200 rounded-none px-0 focus:border-teal-400 focus:shadow-none w-full"/></div>
+        <div><div class="kpi-label text-[9px]">Rate %</div>
+          <input type="number" value="${l.rate}" class="text-xs border-0 border-b border-gray-200 rounded-none px-0 focus:border-teal-400 focus:shadow-none w-full"/></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function recalcLoans(){
+  const inputs=document.querySelectorAll('#loan-cards-grid input[type=number]:first-of-type');
+  // Each loan card has 3 inputs; first is balance
+  const cards=document.querySelectorAll('#loan-cards-grid .loan-card');
+  let total=0;
+  cards.forEach(card=>{
+    const val=parseFloat(card.querySelectorAll('input')[0].value)||0;
+    total+=val;
+  });
+  document.getElementById('loan-total').textContent=fmt(total);
+}
+
+function renderStatementRows(){
+  const body=document.getElementById('stmt-body');
+  const rows=[
+    {date:'2026-03-28',desc:'ACH DEPOSIT - HAMPDEN CTY SCHOOLS',debit:'',credit:'12,450.00',bal:'31,240.00'},
+    {date:'2026-03-27',desc:'CHECK #1042 - CARRIER HVAC SUPPLY',debit:'8,200.00',credit:'',bal:'18,790.00'},
+    {date:'2026-03-25',desc:'ACH DEPOSIT - AGAWAM INDUSTRIAL',debit:'',credit:'21,000.00',bal:'26,990.00'},
+    {date:'2026-03-24',desc:'DEBIT - WEX FLEET SERVICES',debit:'1,840.00',credit:'',bal:'5,990.00'},
+    {date:'2026-03-22',desc:'ACH DEPOSIT - CHICOPEE RETAIL',debit:'',credit:'9,600.00',bal:'7,830.00'},
+    {date:'2026-03-20',desc:'CHECK #1041 - LENNOX PARTS',debit:'5,400.00',credit:'',bal:'-1,770.00'},
+    {date:'2026-03-18',desc:'ACH DEPOSIT - WESTFIELD APTS',debit:'',credit:'14,200.00',bal:'4,430.00'},
+    {date:'2026-03-15',desc:'WIRE - PAYROLL',debit:'22,800.00',credit:'',bal:'-9,770.00'},
+  ];
+  body.innerHTML=rows.map(r=>`<tr>
+    <td class="font-mono text-xs">${r.date}</td>
+    <td>${r.desc}</td>
+    <td class="text-red-500 font-mono text-xs">${r.debit}</td>
+    <td class="text-green-600 font-mono text-xs">${r.credit}</td>
+    <td class="font-mono text-xs font-semibold">${r.bal}</td>
+  </tr>`).join('');
+}
+
+function renderDepositRows(){
+  const body=document.getElementById('deposit-body');
+  const rows=[
+    {date:'2026-03-28',bank:'Freedom Chk-2292',ids:'PAY-8841, PAY-8842',amount:12450},
+    {date:'2026-03-25',bank:'Freedom Chk-2292',ids:'PAY-8838, PAY-8839, PAY-8840',amount:21000},
+    {date:'2026-03-22',bank:'M&T Chk-8061',ids:'PAY-8835',amount:9600},
+    {date:'2026-03-18',bank:'Freedom Chk-2292',ids:'PAY-8830, PAY-8831',amount:14200},
+  ];
+  let total=0;
+  body.innerHTML=rows.map(r=>{total+=r.amount;return`<tr>
+    <td class="font-mono text-xs">${r.date}</td>
+    <td>${r.bank}</td>
+    <td class="font-mono text-xs text-blue-600">${r.ids}</td>
+    <td class="font-semibold">$${r.amount.toLocaleString()}</td>
+    <td><button class="text-xs text-red-400 hover:text-red-600" onclick="this.closest('tr').remove();recalcDeposits()">✕</button></td>
+  </tr>`}).join('');
+  document.getElementById('dep-total').textContent=fmt(total);
+}
+
+function addDepositRow(){
+  const body=document.getElementById('deposit-body');
+  const row=document.createElement('tr');
+  row.innerHTML=`
+    <td><input type="text" placeholder="YYYY-MM-DD" class="text-xs" style="width:100px"/></td>
+    <td><select class="text-xs">${BANK_ACCOUNTS.map(b=>`<option>${b.name}</option>`).join('')}</select></td>
+    <td><input type="text" placeholder="PAY-XXXX, PAY-XXXX" class="text-xs" style="width:180px"/></td>
+    <td><input type="number" placeholder="0.00" class="text-xs" style="width:80px" onchange="recalcDeposits()"/></td>
+    <td><button class="text-xs text-red-400 hover:text-red-600" onclick="this.closest('tr').remove();recalcDeposits()">✕</button></td>`;
+  body.appendChild(row);
+}
+
+function recalcDeposits(){
+  let total=0;
+  document.querySelectorAll('#deposit-body tr').forEach(tr=>{
+    const inp=tr.querySelector('input[type=number]');
+    if(inp) total+=parseFloat(inp.value)||0;
+  });
+  document.getElementById('dep-total').textContent=fmt(total);
+}
+
+function renderInvoiceTable(){ /* populated by initMockData */ }
+
+function renderPaymentTables(){
+  const stRows=[
+    {id:'ST-PAY-4421',customer:'Hampden County Schools',date:'2026-03-02',amount:12450,method:'Check'},
+    {id:'ST-PAY-4422',customer:'Westfield Apartments',date:'2026-03-07',amount:5600,method:'ACH'},
+    {id:'ST-PAY-4423',customer:'East Longmeadow School',date:'2026-03-15',amount:9200,method:'Check'},
+    {id:'ST-PAY-4424',customer:'Palmer Town Hall',date:'2026-03-20',amount:3400,method:'ACH'},
+  ];
+  const qboRows=[
+    {id:'QBO-PAY-8801',customer:'Hampden County Schools',date:'2026-03-03',amount:12450,method:'Check'},
+    {id:'QBO-PAY-8802',customer:'Westfield Apartments',date:'2026-03-08',amount:5600,method:'ACH'},
+    {id:'QBO-PAY-8803',customer:'East Longmeadow School',date:'2026-03-16',amount:9200,method:'Check'},
+  ];
+  document.getElementById('st-pay-body').innerHTML=stRows.map(r=>`<tr>
+    <td class="font-mono text-xs text-blue-600">${r.id}</td><td>${r.customer}</td><td>${r.date}</td>
+    <td class="font-semibold">$${r.amount.toLocaleString()}</td><td>${r.method}</td></tr>`).join('');
+  document.getElementById('qbo-pay-body').innerHTML=qboRows.map(r=>`<tr>
+    <td class="font-mono text-xs text-blue-600">${r.id}</td><td>${r.customer}</td><td>${r.date}</td>
+    <td class="font-semibold">$${r.amount.toLocaleString()}</td><td>${r.method}</td></tr>`).join('');
+}
+
+function renderReconResults(){
+  const body=document.getElementById('recon-inv-body');
+  const rows=[
+    {inv:'INV-10841',customer:'Hampden County Schools',st:12450,qbo:12450,status:'Matched'},
+    {inv:'INV-10843',customer:'Westfield Apartments',st:5600,qbo:5600,status:'Matched'},
+    {inv:'INV-10844',customer:'Agawam Industrial',st:21000,qbo:0,status:'Only in ST'},
+    {inv:'INV-10845',customer:'Chicopee Retail Plaza',st:4800,qbo:4800,status:'Matched'},
+    {inv:'INV-10850',customer:'Springfield HVAC',st:0,qbo:8200,status:'Only in QBO'},
+  ];
+  body.innerHTML=rows.map(r=>`<tr>
+    <td class="font-mono text-xs text-blue-600">${r.inv}</td>
+    <td>${r.customer}</td>
+    <td class="font-semibold">${r.st?'$'+r.st.toLocaleString():'-'}</td>
+    <td class="font-semibold">${r.qbo?'$'+r.qbo.toLocaleString():'-'}</td>
+    <td><span class="status-badge ${r.status==='Matched'?'badge-green':r.status==='Only in ST'?'badge-amber':'badge-red'}">${r.status}</span></td>
+  </tr>`).join('');
+  const payBody=document.getElementById('recon-pay-body');
+  payBody.innerHTML=`<tr><td colspan="5" class="text-center text-gray-400 py-6">Upload payment files and run reconciliation</td></tr>`;
+}
+
+// ═══════════════════════════════════════════════════════════
+// REPORTING / P&L
+// ═══════════════════════════════════════════════════════════
+function renderPL(){
+  const rev=parseFloat(document.getElementById('rep-revenue')?.value)||0;
+  const cogs=parseFloat(document.getElementById('rep-cogs')?.value)||0;
+  const gp=rev-cogs;
+  const exp=parseFloat(document.getElementById('rep-expenses')?.value)||0;
+  const ni=gp-exp;
+  if(document.getElementById('rep-gp')) document.getElementById('rep-gp').value=gp||'';
+  if(document.getElementById('rep-ni')) document.getElementById('rep-ni').value=ni||'';
+  const body=document.getElementById('pl-body');
+  if(!body) return;
+  body.innerHTML=`
+    <tr><td class="font-semibold text-gray-600">Revenue</td><td class="text-right font-semibold" style="color:var(--navy)">$${rev.toLocaleString()}</td></tr>
+    <tr><td class="text-gray-500">Cost of Goods Sold (COGS)</td><td class="text-right text-red-500">($${cogs.toLocaleString()})</td></tr>
+    <tr class="border-t border-gray-200"><td class="font-bold">Gross Profit</td><td class="text-right font-bold text-green-600">$${gp.toLocaleString()}</td></tr>
+    <tr><td class="text-gray-500">Operating Expenses</td><td class="text-right text-red-500">($${exp.toLocaleString()})</td></tr>
+    <tr class="border-t-2 border-gray-300"><td class="font-black" style="color:var(--navy)">Net Income</td><td class="text-right font-black text-lg ${ni>=0?'text-green-600':'text-red-600'}">$${ni.toLocaleString()}</td></tr>`;
+}
+
+function exportPL(){
+  const rev=parseFloat(document.getElementById('rep-revenue')?.value)||0;
+  const cogs=parseFloat(document.getElementById('rep-cogs')?.value)||0;
+  const exp=parseFloat(document.getElementById('rep-expenses')?.value)||0;
+  const data=[
+    ['Hampden County HVAC – P&L Summary'],
+    [`Period: ${MONTHS[state.selectedMonth-1]} ${state.selectedYear}`],
+    [],
+    ['Line Item','Amount'],
+    ['Revenue',rev],
+    ['COGS',-cogs],
+    ['Gross Profit',rev-cogs],
+    ['Expenses',-exp],
+    ['Net Income',rev-cogs-exp]
+  ];
+  const csv=data.map(r=>r.join(',')).join('\n');
+  const blob=new Blob([csv],{type:'text/csv'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download=`PL_HampdenHVAC_${state.selectedYear}_${state.selectedMonth}.csv`;
+  a.click(); URL.revokeObjectURL(url);
+}
+
+// ═══════════════════════════════════════════════════════════
+// RECONCILIATION ACTIONS
+// ═══════════════════════════════════════════════════════════
+function reconTab(tab){
+  document.querySelectorAll('.recon-tab').forEach(t=>t.style.display='none');
+  document.getElementById('recon-'+tab).style.display='block';
+  document.querySelectorAll('[onclick^="reconTab"]').forEach(b=>b.classList.remove('active'));
+  document.querySelector(`[onclick="reconTab('${tab}')"]`).classList.add('active');
+}
+
+function runInvoiceRecon(){
+  alert('Invoice reconciliation complete. Results updated below.');
+}
+
+function runPaymentRecon(){
+  const body=document.getElementById('recon-pay-body');
+  body.innerHTML=`
+    <tr><td class="font-mono text-xs text-blue-600">PAY-4421</td><td>Hampden County Schools</td><td>$12,450</td><td>$12,450</td><td><span class="status-badge badge-green">Matched</span></td></tr>
+    <tr><td class="font-mono text-xs text-blue-600">PAY-4423</td><td>East Longmeadow School</td><td>$9,200</td><td>$9,200</td><td><span class="status-badge badge-green">Matched</span></td></tr>
+    <tr><td class="font-mono text-xs text-blue-600">PAY-4424</td><td>Palmer Town Hall</td><td>$3,400</td><td>-</td><td><span class="status-badge badge-amber">Only in ST</span></td></tr>`;
+  alert('Payment reconciliation complete!');
+}
+
+function saveReconToTracker(){
+  alert('Results saved to tracker. Check step 4 in Full Checklist.');
+}
+
+function calcArVariance(){
+  const st=parseFloat(document.getElementById('ar-st-bal').value)||0;
+  const qbo=parseFloat(document.getElementById('ar-qbo-bal').value)||0;
+  const v=st-qbo;
+  document.getElementById('ar-variance').textContent=(v>=0?'$':'-$')+Math.abs(v).toLocaleString();
+  document.getElementById('ar-variance').style.color=Math.abs(v)<100?'#22c55e':'#dc2626';
+}
+
+// ═══════════════════════════════════════════════════════════
+// BANK TABS
+// ═══════════════════════════════════════════════════════════
+function bankTab(tab){
+  document.getElementById('bank-balances').style.display=tab==='balances'?'block':'none';
+  document.getElementById('bank-statements').style.display=tab==='statements'?'block':'none';
+  document.getElementById('bank-settings').style.display=tab==='settings'?'block':'none';
+  document.querySelectorAll('[onclick^="bankTab"]').forEach(b=>b.classList.remove('active'));
+  document.querySelector(`[onclick="bankTab('${tab}')"]`).classList.add('active');
+}
+
+// ═══════════════════════════════════════════════════════════
+// TABLE FILTER
+// ═══════════════════════════════════════════════════════════
+function filterTable(tableId, searchId){
+  const q=document.getElementById(searchId).value.toLowerCase();
+  document.querySelectorAll(`#${tableId} tbody tr`).forEach(tr=>{
+    tr.style.display=tr.textContent.toLowerCase().includes(q)?'':'none';
+  });
+}
+
+function filterBothTables(){
+  const q=document.getElementById('pay-search').value.toLowerCase();
+  ['st-pay-table','qbo-pay-table'].forEach(tid=>{
+    document.querySelectorAll(`#${tid} tbody tr`).forEach(tr=>{
+      tr.style.display=tr.textContent.toLowerCase().includes(q)?'':'none';
+    });
+  });
+}
+
+</script>
+</body>
+</html>
